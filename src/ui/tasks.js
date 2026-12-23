@@ -24,7 +24,7 @@ export function lock(g, done) {
     else { g.audio.rattle(); if (cur > 0) { cur--; pins[cur].p.className = 'pin'; hint.textContent = 'It slips. One pin drops back.'; } else hint.textContent = 'Too soon or too late. Try again.'; g.noise?.(0.3); }
   };
   const loop = (now) => { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (cur < N && !over) { t += dt * (easy ? 1 : 1.35 + cur * 0.22); const c = pins[cur]; c.h = 0.5 - 0.42 * Math.cos(t * 1.9); pins.forEach((x, k) => x.p.classList.toggle('cur', k === cur)); } pins.forEach((x, k) => { const y = k < cur ? target[k] : k === cur ? x.h : 0.08; x.i.style.bottom = `calc(${y * 100}% - 20px)`; }); raf = requestAnimationFrame(loop); };
-  node = panel(g, 'Rebuild the lock', [h('p', { class: 'muted' }, 'New spring in, old key turning. Set the four pins from left to right.'), box, h('button', { class: 'btn main', 'data-focus': true, style: { width: '100%', minHeight: '64px' }, onclick: go }, 'Set the pin'), hint, h('div', { class: 'menu' }, leave(g, () => node))], { close: () => cancelAnimationFrame(raf) });
+  node = panel(g, 'Rebuild the lock', [h('p', { class: 'muted' }, 'New spring in, old key turning. Set the four pins from left to right.'), box, hint, h('div', { class: 'menu act' }, h('button', { class: 'btn main', 'data-focus': true, onclick: go }, 'Set the pin'), leave(g, () => node))], { close: () => cancelAnimationFrame(raf) });
   raf = requestAnimationFrame(loop);
 }
 

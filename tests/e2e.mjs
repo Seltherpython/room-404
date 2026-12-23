@@ -84,8 +84,10 @@ async function reach(id, skip = 0) {
 }
 async function hit(id, check, label = id) {
   for (let t = 0; t < 5; t++) {
+    // A slow frame rate can finish the last attempt late
+    if (t && check) { const s = await S(); if (s.mode === 'play' && !s.job && (await check(s))) { log('ok', label, '(late)'); return s; } }
     await reach(id, t); if (!(await aim(id, t < 4 ? 7 : 16))) { const s = await S(); notes.push(`moved: could not aim at ${id} from ${s.x.toFixed(2)},${s.z.toFixed(2)}; saw ${s.target}`); log('  ' + notes.at(-1)); continue; }
-    await use(); for (let k = 0; k < 60; k++) { await wait(150); const s = await S(); if (s.mode === 'scene' && check?.(s)) return s; if (s.mode !== 'play') { const q = await settle(); if (check?.(q)) { log('ok', label); return q; } break; } if (!s.job) { if (!check || (await check(s))) { log('ok', label, `act ${s.act} bat ${Math.round(s.bat)} fps ${s.fps?.toFixed(0)}`); return s; } if (k > 14) break; } }
+    await use(); for (let k = 0; k < 220; k++) { await wait(150); const s = await S(); if (s.mode === 'scene' && check?.(s)) return s; if (s.mode !== 'play') { const q = await settle(); if (check?.(q)) { log('ok', label); return q; } break; } if (!s.job) { if (!check || (await check(s))) { log('ok', label, `act ${s.act} bat ${Math.round(s.bat)} fps ${s.fps?.toFixed(0)}`); return s; } if (k > (s.fps < 15 ? 58 : 14)) break; } else if (k > 59 && !(s.fps < 15)) break; }
   }
   throw new Error('failed: ' + label);
 }
