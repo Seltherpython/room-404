@@ -19,7 +19,7 @@ window.look = async (x, y, z, yaw, pitch = 0, opt = {}) => {
   for (const d in opt.doors || {}) { w.doors[d].t = 0.99; w.doors[d].target = 1; }
   if (opt.cabinet) w.nodes.cabinet.position.x = 7.28;
   const dir = cam.getDirection(new Vector3(0, 0, 1));
-  w.lights.flash.position.copyFrom(cam.position).addInPlace(cam.getDirection(new Vector3(0.12, -0.1, 0))); w.lights.flash.direction.copyFrom(dir);
+  const fl = w.lights.flash; fl.position = fl.position.copyFrom(cam.position).addInPlace(cam.getDirection(new Vector3(0.12, -0.1, 0))); fl.direction = fl.direction.copyFrom(dir);
   if (opt.fov) cam.fov = opt.fov;
   opt.pre?.(w);
   for (let k = 0; k < 3; k++) { w.update(0.05, opt.time || 1); scene.render(); }

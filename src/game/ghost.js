@@ -94,8 +94,11 @@ export class Ghost {
 
     // Brightness: moonlit by default, brighter in a lit room, bleached by the torch
     const flick = 0.92 + 0.08 * Math.sin(this.t * 17) * Math.sin(this.t * 5.3);
-    const target = 0.42 + (this.glow || 0) * 0.75 + (this.world.lights.power * 0.5) + (lit ? 0.42 * torch : 0); this.light += (target - this.light) * Math.min(1, dt * 7);
-    this.tex.level = this.light * flick; this.mat.alpha = this.alpha * (lit ? (0.62 + 0.2 * Math.sin(this.t * 34)) * (1 - 0.45 * Math.min(1, this.burn / (this.need || 1.5))) : 0.96);
+    // Her cloth catches the beam like the walls do, or she would melt into them; `wash` is how much of it reaches her
+    const wash = see ? torch * Math.max(0, Math.min(1, (beam - 0.8) / 0.16)) * Math.max(0, 1 - d / 15) : 0;
+    // Capped: above 1 she blooms into a white cut-out
+    const target = Math.min(1.02, 0.42 + (this.glow || 0) * 0.75 + (this.world.lights.power * 0.5) + wash * 0.95); this.light += (target - this.light) * Math.min(1, dt * 7);
+    this.tex.level = this.light * flick; this.mat.alpha = this.alpha * (lit ? (0.76 + 0.16 * Math.sin(this.t * 34)) * (1 - 0.5 * Math.min(1, this.burn / (this.need || 1.5))) : 0.96);
     const face = Math.atan2(-dx, -dz) + Math.PI, bob = Math.sin(this.t * 1.5) * 0.012;
     this.mesh.position.set(this.x, 0.015 + bob, this.z); this.mesh.rotation.y = face;
     this._sway(this.mesh, lit ? 1 : 0);

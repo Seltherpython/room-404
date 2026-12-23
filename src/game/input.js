@@ -7,7 +7,7 @@ export class Input {
   constructor(view, emit) {
     this.view = view; this.emit = emit; this.held = {}; this.lookX = 0; this.lookY = 0; this.stick = { x: 0, y: 0, run: false }; this.pad = { x: 0, y: 0, run: false };
     this.device = matchMedia('(pointer: coarse)').matches ? 'touch' : 'keys';
-    this.playing = false; this.sens = 1; this.invert = false; this.padButtons = [];
+    this.playing = false; this.fresh = true; this.sens = 1; this.invert = false; this.padButtons = [];
     this.knob = document.getElementById('stick'); this._keys(); this._mouse(); this._touch();
     addEventListener('blur', () => this.release());
   }
@@ -49,15 +49,16 @@ export class Input {
     addEventListener('mousemove', (e) => {
       if (!this.playing || this.touching) return;
       if (this.locked) {
-        // Browsers report one huge jump as the pointer is captured
-        if (performance.now() - this.since < 120 || Math.abs(e.movementX) > 400 || Math.abs(e.movementY) > 400) return;
+        // The first move after a capture is the browser re-basing the cursor, not the player. It can arrive late, so go by order, not by time.
+        if (this.fresh) { if (e.movementX || e.movementY) this.fresh = false; return; }
+        if (Math.abs(e.movementX) > 400 || Math.abs(e.movementY) > 400) return;
         this.lookX += e.movementX; this.lookY += e.movementY;
       } else if (drag) { this.lookX += e.movementX * 1.4; this.lookY += e.movementY * 1.4; drag.moved += Math.abs(e.movementX) + Math.abs(e.movementY); }
     });
     addEventListener('mouseup', (e) => { if (drag && !this.locked && this.playing && drag.moved < 6) this.emit('tap', { x: e.clientX, y: e.clientY }); drag = null; });
     document.addEventListener('pointerlockchange', () => {
-      if (this.locked) { this.had = true; this.since = performance.now(); drag = null; if (!this.playing) this.unlock(); return; }
-      if (!this.had) return; // only a lock the player gave up counts as asking to pause
+      if (this.locked) { this.had = true; this.fresh = true; drag = null; if (!this.playing) this.unlock(); return; }
+      this.fresh = true; if (!this.had) return; // only a lock the player gave up counts as asking to pause
       this.had = false; this.held = {}; if (this.playing) this.emit('unlocked');
     });
     this.view.addEventListener('contextmenu', (e) => e.preventDefault());

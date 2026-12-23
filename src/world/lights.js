@@ -18,8 +18,9 @@ export class LightRig {
     this.hemi = new HemisphericLight('hemi', new Vector3(0.1, 1, 0.2), scene);
     this.hemi.diffuse = new Color3(0.5, 0.62, 0.85); this.hemi.groundColor = new Color3(0.2, 0.18, 0.2); this.hemi.specular = Color3.Black(); this.hemi.intensity = 0.1;
 
-    this.flash = new SpotLight('flash', new Vector3(0, 1.5, 0), new Vector3(0, 0, 1), 1.3, 1, scene);
-    this.flash.diffuse = new Color3(1, 0.93, 0.8); this.flash.range = 14; this.flash.shadowMinZ = 0.12; this.flash.shadowMaxZ = 12;
+    this.flash = new SpotLight('flash', new Vector3(0, 1.5, 0), new Vector3(0, 0, 1), 1.3, 13, scene); // the cookie shapes only the diffuse light, so the exponent has to fade the highlights at the rim
+    this.flash.diffuse = new Color3(1, 0.93, 0.8); this.flash.specular = new Color3(0.055, 0.05, 0.045); this.flash.range = 14; this.flash.shadowMinZ = 0.12; this.flash.shadowMaxZ = 12;
+    this.flash.falloffType = SpotLight.FALLOFF_STANDARD; // true inverse square burns out anything at 2 m long before it reaches the end of the hall
     this.flash.projectionTexture = this._cookie(scene); this.flash.projectionTextureLightNear = 0.05; this.flash.projectionTextureLightFar = 16;
     if (!low) {
       const sg = (this.shadow = new ShadowGenerator(quality === 'high' ? 1024 : 512, this.flash));
@@ -54,7 +55,7 @@ export class LightRig {
     const t = new DynamicTexture('cookie', 256, scene, true), g = t.getContext();
     g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256);
     const r = g.createRadialGradient(128, 128, 0, 128, 128, 126);
-    r.addColorStop(0, '#d9d6cf'); r.addColorStop(0.24, '#d2cfc8'); r.addColorStop(0.44, '#b4b0a8'); r.addColorStop(0.62, '#7d7973'); r.addColorStop(0.78, '#413e3b'); r.addColorStop(0.92, '#151414'); r.addColorStop(1, '#000');
+    r.addColorStop(0, '#d9d6cf'); r.addColorStop(0.24, '#d2cfc8'); r.addColorStop(0.44, '#cbc7bf'); r.addColorStop(0.62, '#b0aba3'); r.addColorStop(0.78, '#686560'); r.addColorStop(0.9, '#242322'); r.addColorStop(0.97, '#080808'); r.addColorStop(1, '#000');
     g.fillStyle = r; g.fillRect(0, 0, 256, 256); t.update(true); t.wrapU = t.wrapV = 0;
     return t;
   }
@@ -88,7 +89,7 @@ export class LightRig {
       if (e.bulb) { const b = 0.03 + Math.max(0, k) * 1.25; e.bulb.emissiveColor.set(b, b * (e.tube ? 1 : 0.78), b * (e.tube ? 0.9 : 0.46)); }
     }
     const f = (this.flashOn ? this.flashLevel : 0) * this.flashNear;
-    this.flash.intensity = 240 * f;
+    this.flash.intensity = 25 * f;
     this.world.sky.emissiveTexture.level = 0.95 + lk * 3;
   }
 }

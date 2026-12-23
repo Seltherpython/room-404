@@ -1,5 +1,6 @@
 // Every sound is synthesised here. No audio files. Buses: music, ambience, sfx, voice, ui.
 const V = (v) => v * v; // perceptual slider curve
+const TRIM = { music: 1, ambience: 1.9, sfx: 1, voice: 1.1, ui: 1.1 }; // measured so rain sits under footsteps and footsteps under scares
 const NOTE = { D4: 293.66, E4: 329.63, F4: 349.23, G4: 392, A4: 440, Bb4: 466.16, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, A5: 880 };
 // Noor's tune: eight bars in D minor
 export const TUNE = [['D5', 1], ['F5', 1], ['E5', 1], ['D5', 2], ['A4', 1], ['Bb4', 1], ['D5', 1], ['C5', 1], ['A4', 3], ['G4', 1], ['Bb4', 1], ['A4', 1], ['F4', 2], ['E4', 1], ['F4', 1], ['G4', 1], ['E4', 1], ['D4', 3]];
@@ -20,8 +21,8 @@ export class Audio {
     this.on = true; this.setVol({}); this._beds();
     document.addEventListener('visibilitychange', () => { if (document.hidden) c.suspend?.(); else if (!this.paused) c.resume?.(); });
   }
-  setVol(v) { Object.assign(this.vol, v); if (!this.on) return; const t = this.ctx.currentTime; this.master.gain.setTargetAtTime(V(this.vol.master), t, 0.05); for (const k in this.bus) this.bus[k].gain.setTargetAtTime(V(this.vol[k]), t, 0.05); }
-  pause(p) { this.paused = p; if (!this.on) return; this.bus.ambience.gain.setTargetAtTime(V(this.vol.ambience) * (p ? 0.3 : 1), this.ctx.currentTime, 0.2); }
+  setVol(v) { Object.assign(this.vol, v); if (!this.on) return; const t = this.ctx.currentTime; this.master.gain.setTargetAtTime(V(this.vol.master), t, 0.05); for (const k in this.bus) this.bus[k].gain.setTargetAtTime(TRIM[k] * V(this.vol[k]), t, 0.05); }
+  pause(p) { this.paused = p; if (!this.on) return; this.bus.ambience.gain.setTargetAtTime(TRIM.ambience * V(this.vol.ambience) * (p ? 0.3 : 1), this.ctx.currentTime, 0.2); }
 
   // ── building blocks ──
   _env(g, t, a, d, peak) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
@@ -54,7 +55,7 @@ export class Audio {
   // ── effects ──
   foot(room, run) { const v = run ? 0.24 : 0.13, tile = room === 'bath' || room === 'kitchen', out = room === 'balcony' || room === 'utility'; if (tile) { this.noise({ d: 0.05, v: v * 0.8, f: 2100, q: 1.2, wet: room === 'bath' ? 0.9 : 0.35 }); this.tone(150, { d: 0.05, v: v * 0.6, to: 90 }); } else if (out) this.noise({ d: 0.08, v: v * 0.9, f: 700, q: 0.8 }); else { this.tone(96 + Math.random() * 14, { d: 0.08, v: v * 1.1, to: 58, wet: 0.3 }); this.noise({ d: 0.05, v: v * 0.5, f: 520, q: 0.7 }); if (Math.random() < 0.09) this.creak(0.05); } }
   creak(v = 0.13, pan = 0) { if (!this.on) return; const b = 170 + Math.random() * 160; for (let k = 0; k < 7; k++) this.tone(b + k * 16 + Math.random() * 30, { t: k * 0.055 + Math.random() * 0.02, d: 0.06, v: v * (0.5 + Math.random() * 0.5), type: 'sawtooth', wet: 0.6, pan }); }
-  door(open, heavy) { this.creak(0.07); this.noise({ d: 0.09, v: 0.3, f: heavy ? 320 : 600, t: open ? 0 : 0.35 }); if (!open) this.tone(heavy ? 60 : 90, { t: 0.36, d: 0.18, v: 0.42, to: 42, wet: 0.5 }); }
+  door(open, heavy) { this.creak(0.15); this.noise({ d: 0.09, v: 0.6, f: heavy ? 320 : 600, t: open ? 0 : 0.35 }); if (!open) this.tone(heavy ? 60 : 90, { t: 0.36, d: 0.18, v: 0.42, to: 42, wet: 0.5 }); }
   rattle() { for (let k = 0; k < 4; k++) this.noise({ t: k * 0.07, d: 0.05, v: 0.25, f: 1400 + Math.random() * 900, q: 3 }); this.tone(110, { d: 0.12, v: 0.25, to: 70 }); }
   click(bus = 'ui') { this.noise({ d: 0.025, v: 0.22, f: 2600, q: 2, bus, wet: 0 }); }
   paper() { for (let k = 0; k < 3; k++) this.noise({ t: k * 0.05, d: 0.08, v: 0.13, f: 3000 + Math.random() * 2000, q: 0.7 }); }
@@ -71,8 +72,8 @@ export class Audio {
   error() { this.tone(196, { d: 0.22, v: 0.12, type: 'square', bus: 'ui', wet: 0 }); }
   fire() { this.noise({ d: 0.4, v: 0.3, f: 1800, to: 500, q: 0.6 }); }
   water() { for (let k = 0; k < 6; k++) this.tone(500 + Math.random() * 700, { t: k * 0.3 + Math.random() * 0.2, d: 0.07, v: 0.06, to: 1300, wet: 0.5 }); }
-  thunder(delay = 0.6) { this.noise({ t: delay, a: 0.05, d: 3.4, v: 0.5, f: 130, to: 45, type: 'lowpass', bus: 'ambience', wet: 0.7 }); this.noise({ t: delay + 0.35, a: 0.2, d: 2.6, v: 0.35, f: 80, type: 'lowpass', bus: 'ambience' }); }
-  whisper(pan = 0) { if (!this.on) return; for (let k = 0; k < 6; k++) { this.noise({ t: k * 0.17 + Math.random() * 0.05, a: 0.03, d: 0.13, v: 0.2, f: [900, 1700, 2600, 1300, 2100, 700][k], q: 5, bus: 'voice', wet: 1.1, pan }); } this.caption('A whisper, too quiet to understand'); }
+  thunder(delay = 0.6) { this.noise({ t: delay, a: 0.05, d: 3.4, v: 1.1, f: 130, to: 45, type: 'lowpass', bus: 'ambience', wet: 0.7 }); this.noise({ t: delay + 0.35, a: 0.2, d: 2.6, v: 0.8, f: 80, type: 'lowpass', bus: 'ambience' }); }
+  whisper(pan = 0) { if (!this.on) return; for (let k = 0; k < 6; k++) { this.noise({ t: k * 0.17 + Math.random() * 0.05, a: 0.03, d: 0.13, v: 0.38, f: [900, 1700, 2600, 1300, 2100, 700][k], q: 5, bus: 'voice', wet: 1.1, pan }); } this.caption('A whisper, too quiet to understand'); }
   knock(pan = 0) { for (const t of [0, 0.32, 0.64]) { this.tone(130, { t, d: 0.1, v: 0.5, to: 70, wet: 0.7, pan }); this.noise({ t, d: 0.05, v: 0.3, f: 500, wet: 0.6, pan }); } this.caption('Three knocks'); }
   sting(v = 1) { [233, 247, 349, 370].forEach((f) => this.tone(f, { a: 0.02, d: 1.7, v: 0.09 * v, type: 'sawtooth', to: f * 0.94, wet: 0.9 })); this.noise({ d: 0.9, v: 0.3 * v, f: 2600, to: 400, q: 0.8, wet: 0.8 }); this.tone(48, { d: 1.3, v: 0.5 * v, to: 30 }); }
   scream() { this.sting(1.5); this.noise({ a: 0.02, d: 1.1, v: 0.65, f: 1500, to: 3400, q: 3, bus: 'voice', wet: 0.9 }); }
@@ -81,7 +82,7 @@ export class Audio {
   lift() { this.tone(46, { a: 0.4, d: 3.2, v: 0.3, type: 'sawtooth', to: 52, wet: 0.4 }); this.metal(0.12); }
   beep(f = 880, t = 0) { this.tone(f, { t, d: 0.25, v: 0.1, type: 'square', bus: 'sfx', wet: 0.1 }); }
   /** A muffled human voice behind a phone line: formant noise, no words. The words are captioned. */
-  phoneVoice(sec = 6) { let t = 0.5; while (t < sec) { const d = 0.08 + Math.random() * 0.16, f = 190 + Math.random() * 70; this.tone(f, { t, a: 0.02, d, v: 0.07, type: 'sawtooth', to: f * (0.85 + Math.random() * 0.25), bus: 'voice', wet: 0.05 }); this.noise({ t, a: 0.02, d, v: 0.05, f: 900 + Math.random() * 1400, q: 4, bus: 'voice', wet: 0 }); t += d + 0.03 + (Math.random() < 0.18 ? 0.35 : 0); } }
+  phoneVoice(sec = 6) { let t = 0.5; while (t < sec) { const d = 0.08 + Math.random() * 0.16, f = 190 + Math.random() * 70; this.tone(f, { t, a: 0.02, d, v: 0.15, type: 'sawtooth', to: f * (0.85 + Math.random() * 0.25), bus: 'voice', wet: 0.05 }); this.noise({ t, a: 0.02, d, v: 0.1, f: 900 + Math.random() * 1400, q: 4, bus: 'voice', wet: 0 }); t += d + 0.03 + (Math.random() < 0.18 ? 0.35 : 0); } }
 
   tune({ bus = 'sfx', v = 0.07, slow = 1, bars = TUNE.length, broken = false } = {}) { if (!this.on) return 0; let t = 0.05; for (let k = 0; k < bars; k++) { const [n, l] = TUNE[k], f = NOTE[n] * 2 * (broken ? 0.985 + Math.random() * 0.03 : 1); this.tone(f, { t, d: 1.3, v, bus, wet: 0.9 }); this.tone(f * 2.76, { t, d: 0.3, v: v * 0.24, bus, wet: 0.6 }); this.tone(NOTE[n] / 2, { t, a: 0.05, d: l * 0.5, v: v * 0.5, type: 'triangle', bus, wet: 0.5 }); t += l * 0.34 * slow * (broken ? 0.9 + Math.random() * 0.35 : 1); } return t; }
 }

@@ -39,9 +39,10 @@ export class Player {
     // The beam trails the eye slightly, which is what makes a torch feel hand held
     const k = dt ? 1 - Math.exp(-dt * 14) : 1; this.aim.x += (this.fwd.x - this.aim.x) * k; this.aim.y += (this.fwd.y - this.aim.y) * k; this.aim.z += (this.fwd.z - this.aim.z) * k; this.aim.normalize();
     const f = this.world.lights.flash; this.right.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
-    f.position.set(this.cam.position.x + this.right.x * 0.13, this.cam.position.y - 0.14, this.cam.position.z + this.right.z * 0.13); f.direction.copyFrom(this.aim);
+    // Assign, never just mutate: the beam's cookie is only re-aimed by these setters
+    f.position = f.position.set(this.cam.position.x + this.right.x * 0.13, this.cam.position.y - 0.14, this.cam.position.z + this.right.z * 0.13); f.direction = f.direction.copyFrom(this.aim);
     // Eyes adapt: the closer the lit surface, the softer the beam, so a panel at arm's length stays readable
-    const d = this._reach(), want = Math.max(0.07, Math.min(1, (d / 2.8) ** 1.55)), L = this.world.lights; L.flashNear = dt ? L.flashNear + (want - L.flashNear) * Math.min(1, dt * 6) : want;
+    const d = this._reach(), want = Math.max(0.4, Math.min(1, (d / 2.4) ** 0.6)), L = this.world.lights; L.flashNear = dt ? L.flashNear + (want - L.flashNear) * Math.min(1, dt * 6) : want;
   }
 
   /** Distance along the beam to the first solid thing. */

@@ -168,7 +168,7 @@ export class Game {
   // ── input actions ──
   action(a, d) {
     if (a === 'device') { $('hud').classList.toggle('moved', false); return; }
-    if (a === 'cursorClick') { const c = this.cur; if (c) { const el = document.elementFromPoint(c.x, c.y)?.closest('button, a, input'); el?.focus?.(); el?.click?.(); } return; }
+    if (a === 'cursorClick') { const c = this.cur, on = c && document.elementFromPoint(c.x, c.y)?.closest('button, a, input'), el = on || (this.curMoved ? null : document.activeElement?.closest?.('#screens button, #screens a')); el?.focus?.(); el?.click?.(); return; }
     if (a === 'uiKey') return;
     if (this.ui.busy) { if (a === 'back' || (a === 'pause' && !d?.key) || (a === 'phone' && $('screens').lastChild?.classList.contains('phonewrap'))) { this.audio.click(); this.ui.back(); } return; }
     if (this.mode !== 'play') return;
@@ -257,8 +257,8 @@ export class Game {
   }
   _titleCam() { const t = this.time * 0.05, c = this.camera; c.position.set(3.35 + Math.sin(t) * 0.22, 1.42 + Math.sin(t * 1.7) * 0.04, 3.35 + Math.cos(t * 0.8) * 0.15); c.rotation.set(0.07, 3.62 + Math.sin(t * 0.9) * 0.05, 0); }
   _cursor(dt) {
-    const el = $('cursor'), c = this.input.cursor, on = this.input.device === 'pad' && !this.input.playing && (this.ui.busy || this.mode === 'title'); el.classList.toggle('on', on); if (!on) { this.cur = null; return; }
-    this.cur ||= { x: innerWidth / 2, y: innerHeight * 0.6 }; if (c) { this.cur.x = Math.max(4, Math.min(innerWidth - 4, this.cur.x + c.x * 760 * dt)); this.cur.y = Math.max(4, Math.min(innerHeight - 4, this.cur.y + c.y * 760 * dt)); if (c.scroll) { let e = document.elementFromPoint(this.cur.x, this.cur.y); while (e && e.scrollHeight <= e.clientHeight + 2) e = e.parentElement; e?.scrollBy(0, c.scroll * 900 * dt); } }
+    const el = $('cursor'), c = this.input.cursor, on = this.input.device === 'pad' && !this.input.playing && (this.ui.busy || this.mode === 'title'); el.classList.toggle('on', on); if (!on) { this.cur = null; this.curMoved = false; return; }
+    this.cur ||= { x: innerWidth / 2, y: innerHeight * 0.6 }; if (c) { if (c.x || c.y) this.curMoved = true; this.cur.x = Math.max(4, Math.min(innerWidth - 4, this.cur.x + c.x * 760 * dt)); this.cur.y = Math.max(4, Math.min(innerHeight - 4, this.cur.y + c.y * 760 * dt)); if (c.scroll) { let e = document.elementFromPoint(this.cur.x, this.cur.y); while (e && e.scrollHeight <= e.clientHeight + 2) e = e.parentElement; e?.scrollBy(0, c.scroll * 900 * dt); } }
     el.style.left = this.cur.x + 'px'; el.style.top = this.cur.y + 'px';
   }
 }
