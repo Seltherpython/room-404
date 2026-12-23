@@ -371,7 +371,13 @@ function bedroom(w) {
   B.box({ w: 0.21, h: 0.16, d: 0.014, x: 3.52, y: 0.79, z: 8.98, rx: 0.16, m: 'wood', c: '#c7a56a' }); B.quad({ w: 0.175, h: 0.125, x: 3.52, y: 0.872, z: 8.969, rx: 0.16, m: 'photo_jasmine' }); w.hot('firstPhoto', 'bedroom', { x: 3.52, y: 0.88, z: 8.97, hx: 0.13, hy: 0.11, hz: 0.07 });
   for (const [x, h, c] of [[3.9, 0.11, '#7b3b2f'], [3.99, 0.08, '#4f6b66'], [4.07, 0.13, '#a98845']]) B.lathe({ x, y: 0.79, z: 9.05, pts: [[0, 0], [0.022, 0], [0.024, h * 0.6], [0.008, h * 0.75], [0.01, h]], seg: 10, m: 'jar', c });
   // Wardrobe
-  B.box({ w: 0.56, h: 2.06, d: 1.24, x: 4.05, z: 6.52, m: 'wood', c: DARKWOOD }); B.box({ w: 0.62, h: 0.06, d: 1.32, x: 4.03, y: 2.06, z: 6.52, m: 'wood' }); w.solid(3.74, 5.88, 4.36, 7.16);
+  for (const q of [[0.03, 2.06, 1.24, 4.32, 0, 6.52], [0.56, 2.06, 0.025, 4.05, 0, 5.912], [0.56, 2.06, 0.025, 4.05, 0, 7.128], [0.56, 0.06, 1.24, 4.05, 0, 6.52], [0.56, 0.03, 1.24, 4.05, 2.03, 6.52], [0.52, 0.02, 1.2, 4.06, 0.34, 6.52]]) B.box({ w: q[0], h: q[1], d: q[2], x: q[3], y: q[4], z: q[5], m: 'wood', c: DARKWOOD, ao: false });
+  B.tube({ pts: [[4.05, 1.86, 5.93], [4.05, 1.86, 7.11]], r: 0.012, m: 'metal', c: '#8d7a55' });
+  [[6.08, '#2f6a45', 0.78], [6.2, '#8a3f33', 0.92], [6.33, '#b8a988', 1.12], [6.47, '#3b3f55', 0.98], [6.98, '#5b5a3c', 0.86]].forEach(([z, c, l], k) => {
+    B.sheet({ fn: (u, v) => { const g = u * Math.PI * 2, sh = Math.min(1, v * 7 + 0.25), w = (0.19 + 0.02 * v) * sh, t = (0.022 + 0.03 * v) * (1 + 0.25 * Math.sin(g * 5 + k)); return [4.05 + Math.cos(g) * w, 1.8 - v * l + 0.03 * (1 - sh), z + Math.sin(g) * t]; }, su: 40, sv: 8, m: 'fabric', c });
+    B.tube({ pts: [[4.05, 1.8, z], [4.05, 1.89, z], [4.07, 1.875, z]], r: 0.004, seg: 5, m: 'metal', c: '#b0b0a8' });
+  });
+  B.box({ w: 0.3, h: 0.17, d: 0.36, x: 4.04, y: 0.36, z: 6.8, m: 'paper', c: '#7a5e42' }); for (const z of [6.1, 6.32]) for (const o of [0, 0.095]) B.soft({ w: 0.24, h: 0.07, d: 0.08, x: 4.02, y: 0.06, z: z + o, m: 'fabric', c: '#2c2622', e: 0.6 }); B.box({ w: 0.62, h: 0.06, d: 1.32, x: 4.03, y: 2.06, z: 6.52, m: 'wood' }); w.solid(3.74, 5.88, 4.36, 7.16);
   // Window, sill, candle and matches
   B.tube({ pts: [[1.4, 2.32, 9.16], [3.35, 2.32, 9.16]], r: 0.011, m: 'metal', c: '#6d5427' }); curtain(B, { a: 1.45, b: 1.85, axis: 'z', at: 9.15, y0: 0.4, y1: 2.32, c: '#6f5648', folds: 5 }); curtain(B, { a: 2.95, b: 3.3, axis: 'z', at: 9.15, y0: 0.4, y1: 2.32, c: '#6f5648', folds: 4, seed: 2 });
   B.cyl({ r: 0.02, h: 0.05, x: 2.3, y: 0.9, z: 9.19, m: 'paper', c: '#cfc7b4', seg: 12 }); B.cyl({ r: 0.045, r1: 0.05, h: 0.008, x: 2.3, y: 0.9, z: 9.19, m: 'ceramic', c: '#6c7f79', seg: 16 });
@@ -451,7 +457,7 @@ function balcony(w) {
   B.box({ w: 0.05, h: 0.04, d: 1.4, x: 1.62, y: 1.0, z: -0.76, m: 'metal', c: '#3a4a45' }); for (let k = 0; k <= 10; k++) B.box({ w: 0.014, h: 0.95, d: 0.014, x: 1.62, y: 0.06, z: -1.44 + k * 0.135, m: 'metal', c: '#3a4a45', b: 0, ao: false });
   w.collide({ x0: 1.4, x1: 5.8, z0: -1.7, z1: -1.4, wall: true }); w.collide({ x0: 1.4, x1: 1.68, z0: -1.6, z1: 0, wall: true }); w.collide({ x0: 5.5, x1: 5.8, z0: -1.6, z1: 0, wall: true });
   // Her jasmine
-  B.lathe({ x: 1.98, y: 0, z: -0.42, pts: [[0, 0], [0.12, 0], [0.17, 0.26], [0.18, 0.28], [0.15, 0.27], [0, 0.25]], seg: 18, m: 'paint', c: '#7a4a32' }); for (let k = 0; k < 14; k++) { const a = k * 1.1, r = 0.08 + rnd() * 0.2; B.tube({ pts: [[1.98, 0.24, -0.42], [1.98 + Math.cos(a) * r * 0.6, 0.55 + rnd() * 0.2, -0.42 + Math.sin(a) * r * 0.6], [1.98 + Math.cos(a) * r, 0.72 + rnd() * 0.4, -0.42 + Math.sin(a) * r]], r: 0.005, seg: 5, m: 'paint', c: '#4a3b28' }); for (let j = 0; j < 3; j++) B.soft({ w: 0.05, h: 0.012, d: 0.028, x: 1.98 + Math.cos(a) * r * (0.6 + rnd() * 0.5), y: 0.6 + rnd() * 0.5, z: -0.42 + Math.sin(a) * r * (0.6 + rnd() * 0.5), ry: rnd() * 6, seg: 6, m: 'paint', c: '#5d5a34' }); } w.solid(1.78, -0.62, 2.18, -0.22); w.hot('jasmine', 'balcony', { x: 1.98, y: 0.6, z: -0.42, hx: 0.22, hy: 0.4, hz: 0.22 });
+  B.lathe({ x: 1.98, y: 0, z: -0.42, pts: [[0, 0], [0.12, 0], [0.17, 0.26], [0.18, 0.28], [0.15, 0.27], [0, 0.25]], seg: 18, m: 'paint', c: '#7a4a32' }); jasmine(B, { x: 1.98, y: 0.25, z: -0.42, dead: true }); w.solid(1.78, -0.62, 2.18, -0.22); w.hot('jasmine', 'balcony', { x: 1.98, y: 0.6, z: -0.42, hx: 0.22, hy: 0.4, hz: 0.22 });
   B.finish();
   // Fire-escape ladder: slides down when cranked
   const L = movable(w, 'balcony', 'ladder', 5.0, 0.9, -1.4); for (const s of [-1, 1]) L.box({ w: 0.035, h: 2.2, d: 0.035, x: s * 0.23, m: 'metal', c: '#7a3f2c' }); for (let k = 0; k < 8; k++) L.cyl({ r: 0.012, h: 0.44, x: 0, y: 0.15 + k * 0.27 - 0.22, rz: PI / 2, m: 'metal', c: '#6b3a2a', seg: 8 }); L.finish(); w.nodes.ladder = L.node;
@@ -459,6 +465,22 @@ function balcony(w) {
   const C = movable(w, 'balcony', 'crank', 4.62, 0.9, -1.32); C.cyl({ r: 0.022, h: 0.05, y: -0.025, rx: PI / 2, m: 'metal', c: '#8b8d8a', seg: 6 }); C.finish(); w.nodes.crank = C.node;
   const H = movable(w, 'balcony', 'wrenchOn', 0, 0, -0.03); H.box({ w: 0.03, h: 0.26, d: 0.012, m: 'metal', c: '#9a3a28' }); H.finish(); H.node.parent = C.node; H.node.setEnabled(false); w.nodes.wrenchOn = H.node;
   w.hot('ladder', 'balcony', { x: 4.8, y: 0.95, z: -1.38, hx: 0.4, hy: 0.45, hz: 0.12 });
+}
+
+/** Her jasmine. Dead on the balcony tonight, except for one stem; in flower for the photograph she took as a child. */
+export function jasmine(B, { x, y, z, dead, stems = 14, size = 1 }) {
+  const leaf = (px, py, pz, l, ry, rx, c, curl) => { const w = l * 0.26, N = 6; B.sheet({ fn: (u, v) => { const t = v, side = (u - 0.5) * 2, half = w * Math.sin(Math.PI * (0.03 + 0.94 * t ** 0.72)) , sx = side * half, up = Math.abs(side) * half * 0.55 - curl * t * t * l; const zz = t * l; const cy = Math.cos(ry), sy = Math.sin(ry), yy = up * Math.cos(rx) + zz * Math.sin(rx), z2 = zz * Math.cos(rx) - up * Math.sin(rx); return [px + sx * cy + z2 * sy, py + yy, pz - sx * sy + z2 * cy]; }, su: 4, sv: N, m: 'leaf', c }); };
+  const flower = (px, py, pz, r, ry, rx) => { for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; B.sheet({ fn: (u, v) => { const side = (u - 0.5) * 2, half = r * 0.3 * Math.sin(Math.PI * (0.08 + 0.85 * v) ** 0.9), d = v * r, lift = r * 0.35 * v * (1 - v * 0.7) + Math.abs(side) * half * 0.2; const lx = Math.cos(a) * d - Math.sin(a) * side * half, ly = Math.sin(a) * d + Math.cos(a) * side * half; const y1 = ly * Math.cos(rx) - lift * Math.sin(rx), z1 = ly * Math.sin(rx) + lift * Math.cos(rx); return [px + lx * Math.cos(ry) + z1 * Math.sin(ry), py + y1, pz - lx * Math.sin(ry) + z1 * Math.cos(ry)]; }, su: 4, sv: 6, m: 'petal', c: '#fbf8ee' }); } B.soft({ w: r * 0.18, h: r * 0.18, d: r * 0.18, x: px, y: py - r * 0.05, z: pz, m: 'petal', c: '#e8d98a', seg: 8 }); };
+  for (let k = 0; k < stems; k++) {
+    const a = k * 2.4, r = (0.1 + rnd() * 0.24) * size, h = (0.42 + rnd() * 0.42) * size, live = !dead || k === 3, P = [];
+    for (let j = 0; j <= 7; j++) { const t = j / 7; P.push([x + Math.cos(a + t * 0.7) * r * t ** 1.4 + Math.sin(t * 9 + k) * 0.012, y + h * (t - 0.28 * t ** 4 * (dead && !live ? 1.8 : 1)), z + Math.sin(a + t * 0.7) * r * t ** 1.4 + Math.cos(t * 8 + k) * 0.012]); }
+    B.tube({ pts: P, r: live ? 0.0036 : 0.003, seg: 5, m: 'paint', c: live ? '#4d6a35' : '#4a3b28' });
+    for (let j = 2; j <= 7; j++) for (const sd of [0, Math.PI]) {
+      if (dead && !live && rnd() < 0.42) continue; const q = P[j], c = live ? ['#3f7a35', '#4f8c3d', '#356b30', '#62993f'][(j + k) % 4] : ['#6b5a34', '#5a4326', '#77663d'][(j + k) % 3];
+      leaf(q[0], q[1], q[2], (live ? 0.055 : 0.042) * (0.8 + rnd() * 0.5), a + sd + rnd() * 1.4, live ? 0.25 + rnd() * 0.5 : -0.9 - rnd() * 0.5, c, live ? 0.35 : 0.9);
+    }
+    if (!dead) for (let j = 4; j <= 7; j++) for (let f = 0; f < 2; f++) if (rnd() < 0.75) { const q = P[j]; flower(q[0] + (rnd() - 0.5) * 0.07, q[1] + 0.02 + rnd() * 0.04, q[2] + (rnd() - 0.5) * 0.07, 0.024 + rnd() * 0.008, a + rnd() * 2, 0.5 + rnd() * 0.8); }
+  }
 }
 
 export function buildProps(w) {

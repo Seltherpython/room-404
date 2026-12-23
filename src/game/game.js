@@ -61,7 +61,7 @@ export class Game {
     const s = this.state, n = this.world.nodes, f = s.flags;
     n.cabinet.position.x = f.cabinet ? 7.28 : 8.45; this._cabCol();
     n.wallet.setEnabled(!has(s, 'wallet')); n.matches.setEnabled(!has(s, 'matches')); n.camera.setEnabled(!has(s, 'camera')); n.letter.setEnabled(!has(s, 'letterZ')); n.padlock.setEnabled(!f.padlock); n.boards.setEnabled(!f.boards); n.boards.rotation.z = 0;
-    n.ice.setEnabled(false); n.flame.setEnabled(false); n.freezer.rotation.y = has(s, 'ice') ? -0.5 : 0; n.medicine.rotation.y = 0; n.wardL.rotation.y = f.wardrobe ? 1.35 : 0; n.wardR.rotation.y = f.wardrobe ? -1.35 : 0; n.wrenchOn.setEnabled(!!f.ladder); n.shutter.scaling.y = f.called ? 0.12 : 1; n.shutter.position.y = f.called ? 1.5 : 0;
+    n.ice.setEnabled(false); n.flame.setEnabled(false); n.freezer.rotation.y = has(s, 'ice') ? 0.3 : 0; n.medicine.rotation.y = 0; n.wardL.rotation.y = f.wardrobe ? -1.75 : 0; n.wardR.rotation.y = f.wardrobe ? 1.75 : 0; n.wrenchOn.setEnabled(!!f.ladder); n.shutter.scaling.y = f.called ? 0.12 : 1; n.shutter.position.y = f.called ? 1.5 : 0;
     this.dropLadder(f.ladder ? 1 : 0, true);
     for (const id in this.world.doors) { const d = this.world.doors[id]; d.locked = id === 'dDark' ? !f.darkOpen : id === 'dBalcony' ? !f.padlock : !!d.def.locked; d.t = d.target = d.def.open ? 1 : 0; d.node.rotation.y = d.closed + d.sgn * d.t * 1.52; d.collider.on = d.t < 0.45; }
     this.power = f.power ? (s.act >= 3 ? 0.5 : 1) : 0; this.powerNow = this.power; this.syncBreakers(); this.develop(f.tray ? 1 : 0); this.world._cullKey = null;
@@ -70,7 +70,7 @@ export class Game {
   _cabCol() { const c = this.world.cabinetCol, x = this.world.nodes.cabinet.position.x; c.x0 = x - 0.57; c.x1 = x + 0.57; }
   dropLadder(t, set) { const n = this.world.nodes; n.ladder.position.y = 0.9 - t * 1.9; n.crank.rotation.z = t * 14; if (!set) this.noise(0.1); }
 
-  _busy(b) { document.body.classList.toggle('inui', b); this.input.release(); if (b) { this.input.playing = false; this.input.unlock(); } else if (this.mode === 'play') { this.input.playing = true; $('view').focus({ preventScroll: true }); this.input.lock(); } this.audio.pause(b); }
+  _busy(b) { document.body.classList.toggle('inui', b); if (b) this.ui.clearToasts(); this.input.release(); if (b) { this.input.playing = false; this.input.unlock(); } else if (this.mode === 'play') { this.input.playing = true; $('view').focus({ preventScroll: true }); this.input.lock(); } this.audio.pause(b); }
 
   // ── feedback ──
   say(t, sec) { this.ui.caption(t, sec); }
@@ -240,7 +240,7 @@ export class Game {
 
     this.powerNow += ((this.mode === 'title' ? 1 : this.power) - this.powerNow) * Math.min(1, dt * 5); this.flicker = Math.max(0, this.flicker - dt);
     L.power = this.powerNow * (this.flicker > 0 && !this.settings.calm ? (Math.sin(this.time * 47) + Math.sin(this.time * 29) > -0.2 ? 1 : 0.22) : 1); L.dread = g.mode === 'walk' ? near * 0.8 : 0;
-    L.crt = this.mode === 'title' || s.flags.power ? 1 : 0; L.safe = s.flags.power || this.mode === 'title' ? 1 : 0.35; L.flashOn = this.torch && this.mode !== 'title'; L.flashLevel = s.battery > 0 ? (s.battery < 10 && Math.sin(this.time * 21) > 0.7 && !this.settings.calm ? 0.35 : 1) : 0.12; if (this.sceneGlow) L.hemi.intensity += 0;
+    L.crt = this.mode === 'title' || s.flags.power ? 1 : 0; L.safe = s.flags.power || this.mode === 'title' ? 1 : 0.35; L.flashOn = this.torch && this.mode !== 'title'; L.flashLevel = s.battery > 0 ? (s.battery < 10 && Math.sin(this.time * 21) > 0.7 && !this.settings.calm ? 0.35 : 1) : 0.12; L.glow += ((this.sceneGlow || 0) - L.glow) * Math.min(1, dt * 1.6); g.glow = L.glow;
     this.crtT -= dt; if (this.crtT <= 0 && (p.room === 'living' || this.mode === 'title' || p.room === 'hall')) { this.crtT = 0.5; this.crtTex.redraw((c, w, h) => { if (L.crt) drawCrt(c, w, h, s, this.time); else { c.fillStyle = '#040505'; c.fillRect(0, 0, w, h); } }); }
     this.world.update(dt, this.time); this.world.nodes.fan.rotation.y = (this.time * (s.flags.power ? 0.5 : 0.08)) % 6.28318;
     this.world.cull(this.mode === 'title' ? 'living' : p.room);

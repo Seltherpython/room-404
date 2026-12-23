@@ -29,6 +29,8 @@ const DEFS = {
   metal: { rough: 0.34, metal: 0.65 },
   paper: { rough: 0.92 },
   ceramic: { rough: 0.12 },
+  leaf: { rough: 0.5, two: true },
+  petal: { rough: 0.7, two: true },
 };
 
 export class Materials {
@@ -56,6 +58,7 @@ export class Materials {
     m.metallic = d.metal ?? 0; m.roughness = d.rough ?? 1;
     m.maxSimultaneousLights = this.lights;
     m.metadata = { scale: d.scale || 1, def: d };
+    if (d.two) { m.backFaceCulling = false; m.doubleSided = true; }
     if (d.tex) {
       m.baseTexture = this.tex(d.tex, { clamp: d.clamp });
       const nr = d.nr || d.tex;

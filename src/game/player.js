@@ -40,6 +40,19 @@ export class Player {
     const k = dt ? 1 - Math.exp(-dt * 14) : 1; this.aim.x += (this.fwd.x - this.aim.x) * k; this.aim.y += (this.fwd.y - this.aim.y) * k; this.aim.z += (this.fwd.z - this.aim.z) * k; this.aim.normalize();
     const f = this.world.lights.flash; this.right.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
     f.position.set(this.cam.position.x + this.right.x * 0.13, this.cam.position.y - 0.14, this.cam.position.z + this.right.z * 0.13); f.direction.copyFrom(this.aim);
+    // Eyes adapt: the closer the lit surface, the softer the beam, so a panel at arm's length stays readable
+    const d = this._reach(), want = Math.max(0.07, Math.min(1, (d / 2.8) ** 1.55)), L = this.world.lights; L.flashNear = dt ? L.flashNear + (want - L.flashNear) * Math.min(1, dt * 6) : want;
+  }
+
+  /** Distance along the beam to the first solid thing. */
+  _reach() {
+    const a = this.aim, y = this.cam.position.y; let best = a.y < -0.05 ? y / -a.y : a.y > 0.05 ? (2.7 - y) / a.y : 9;
+    for (const c of this.world.colliders) {
+      if (!c.on) continue; let t0 = 0, t1 = best, ok = true;
+      for (const [o, d, lo, hi] of [[this.x, a.x, c.x0, c.x1], [this.z, a.z, c.z0, c.z1]]) { if (Math.abs(d) < 1e-6) { if (o < lo || o > hi) { ok = false; break; } continue; } let p = (lo - o) / d, q = (hi - o) / d; if (p > q) [p, q] = [q, p]; t0 = Math.max(t0, p); t1 = Math.min(t1, q); if (t0 > t1) { ok = false; break; } }
+      if (!ok || t0 >= best) continue; if (!c.wall && !c.door && y + a.y * t0 > (c.top || 1.15)) continue; best = t0;
+    }
+    return Math.max(0.2, best);
   }
 
   _collide() {

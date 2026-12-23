@@ -94,8 +94,8 @@ export class Ghost {
 
     // Brightness: moonlit by default, brighter in a lit room, bleached by the torch
     const flick = 0.92 + 0.08 * Math.sin(this.t * 17) * Math.sin(this.t * 5.3);
-    const target = 0.32 + (this.world.lights.power * 0.5) + (lit ? 1.1 * torch : 0); this.light += (target - this.light) * Math.min(1, dt * 7);
-    this.tex.level = this.light * flick; this.mat.alpha = this.alpha * (lit ? 0.72 + 0.28 * Math.sin(this.t * 40) : 0.96);
+    const target = 0.42 + (this.glow || 0) * 0.75 + (this.world.lights.power * 0.5) + (lit ? 0.42 * torch : 0); this.light += (target - this.light) * Math.min(1, dt * 7);
+    this.tex.level = this.light * flick; this.mat.alpha = this.alpha * (lit ? (0.62 + 0.2 * Math.sin(this.t * 34)) * (1 - 0.45 * Math.min(1, this.burn / (this.need || 1.5))) : 0.96);
     const face = Math.atan2(-dx, -dz) + Math.PI, bob = Math.sin(this.t * 1.5) * 0.012;
     this.mesh.position.set(this.x, 0.015 + bob, this.z); this.mesh.rotation.y = face;
     this._sway(this.mesh, lit ? 1 : 0);

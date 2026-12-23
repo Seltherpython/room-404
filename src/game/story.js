@@ -143,7 +143,7 @@ export const ENDINGS = {
   door: { title: 'The front door', lines: ['The lock turns. It sounds like a camera shutter.', 'Four floors of stairs. Behind you, a woman’s voice says a name that is not yours, very gently, the way you would say it to a child with a kite.', 'There is a red postbox by the gate.'] },
   fire: { title: 'The fire escape', lines: ['The ladder drops into the rain and holds.', 'Halfway down you look up. She is standing at the railing with one hand on the dead jasmine. She is not looking at you. She is looking at the sky getting light.', 'There is a red postbox at the corner.'] },
   lift: { title: 'The service lift', lines: ['The lift comes down like a held breath let go.', 'In the steel wall you can see two people. At the second floor the lift stops, the door opens on nobody, and closes again. Then there is one.', 'There is a red postbox outside the service gate.'] },
-  common: ['You post the letter. The tea stall man watches you do it, and pours you a cup, and will not take your money.', 'Nine days later there is a reply. A photograph of two girls on a roof, and four words on the back.', '~You found her. Thank you.'],
+  common: ['You post the letter. The tea stall man watches you do it, and pours you a cup, and will not take your money.', 'Nine days later there is a reply. A photograph of two girls on a roof, and five words on the back.', '~You found her. Thank you.'],
   plate: 'You had the nameplate put back. Mr Baig has not said anything about it. He takes the stairs quickly now.',
   promise: 'One promise left. She said someone would look at his work.',
 };

@@ -35,7 +35,7 @@ export function breaker(g, onchange) {
     const l = breakerLoad(s), ok = breakerOk(s);
     sw.replaceChildren(...BREAKERS.map((b) => h('button', { 'aria-pressed': String(s.breakers[b.id]), onclick: () => { s.breakers[b.id] = !s.breakers[b.id]; g.audio.breaker(s.breakers[b.id]); onchange(breakerOk(s)); draw(); } }, h('div', null, h('b', null, b.name), h('br'), s.breakers[b.id] ? 'On' : 'Off'), h('span', null, b.a + ' A'))));
     bar.className = 'load' + (ok ? ' ok' : ''); bar.replaceChildren(h('i', { style: { width: (l / total) * 100 + '%' } }), h('u', { style: { left: (LIFT_LOAD / total) * 100 + '%' } }));
-    hint.textContent = ok ? `${l} A. Balanced. The lift has power.` : `${l} A. ${l > LIFT_LOAD ? 'Too much. Switch rooms off.' : 'Not enough. Switch a room back on.'}`;
+    hint.textContent = ok ? `${l} A. Balanced. The lift has power.` : `${l} A on. The lift needs exactly ${LIFT_LOAD} A. ${l > LIFT_LOAD ? 'Switch rooms off.' : 'Switch a room back on.'}`;
   };
   node = panel(g, 'Breaker board', [h('p', { class: 'muted' }, `The lift motor only starts when exactly ${LIFT_LOAD} A is left on. Rooms you switch off go dark.`), bar, sw, hint, h('div', { class: 'menu' }, g.ui.btn('Close the panel', () => g.ui.close(node), 'main'))]);
   draw();

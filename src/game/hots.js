@@ -34,7 +34,7 @@ export const HOTS = {
   undersink: item('oil', 'Look under the sink', (g) => g.audio.door(true)),
   drawer: proof('agreement', 'Open the drawer'),
   calendar: proof('calendar', 'Look at the calendar'),
-  freezer: { label: (g) => (has(g.state, 'ice') ? null : 'Open the freezer'), use: (g) => { g.audio.door(true); g.swing('freezer', -1.5, 0.6); setTimeout(() => g.take('ice'), 500); } },
+  freezer: { label: (g) => (has(g.state, 'ice') ? null : 'Open the freezer'), use: (g) => { g.audio.door(true); g.swing('freezer', 1.35, 0.6); setTimeout(() => g.take('ice'), 500); } },
   stove: { label: (g) => (has(g.state, 'brassKey') ? null : has(g.state, 'ice') && has(g.state, 'matches') ? 'Melt the ice' : 'Look at the stove'), use: (g) => {
     const s = g.state; if (!needsMet(s, ['ice', 'matches'])) return g.say(has(s, 'ice') ? LINES.stoveNoMatches : has(s, 'matches') ? LINES.stoveNoIce : LINES.stoveNo);
     const n = g.world.nodes; n.ice.setEnabled(true); n.flame.setEnabled(true); g.audio.fire(); g.audio.water(); g.busy(3.6, () => { g.take('brassKey'); setTimeout(() => { n.flame.setEnabled(false); n.ice.setEnabled(false); }, 600); }, (t) => { n.flame.scaling.y = 0.9 + 0.3 * Math.sin(t * 90); }); } },
@@ -60,7 +60,7 @@ export const HOTS = {
   firstPhoto: proof('firstPhoto', 'Pick up the framed photo'),
   nightstand: proof('clipping', 'Open the nightstand'),
   underbed: item('crowbar', 'Reach under the bed'),
-  wardrobe: { label: (g) => (g.state.flags.wardrobe ? null : 'Open the wardrobe'), use: (g) => { g.audio.door(true); g.swing('wardL', 1.35, 0.9); g.swing('wardR', -1.35, 0.9); g.flag('wardrobe', false); g.say(LINES.wardrobe); } },
+  wardrobe: { label: (g) => (g.state.flags.wardrobe ? null : 'Open the wardrobe'), use: (g) => { g.audio.door(true); g.swing('wardL', -1.75, 0.9); g.swing('wardR', 1.75, 0.9); g.flag('wardrobe', false); g.say(LINES.wardrobe); } },
   matches: item('matches', 'Take the matches'),
 
   medicine: { label: (g) => (has(g.state, 'darkKey') ? 'Look in the mirror' : 'Look behind the mirror'), use: (g) => { if (has(g.state, 'darkKey')) return g.say(LINES.mirror); g.audio.door(true); g.swing('medicine', -1.2, 0.7); setTimeout(() => { g.take('darkKey'); setTimeout(() => { g.swing('medicine', 0, 0.8); g.beat('bathMirror'); }, 1500); }, 700); } },

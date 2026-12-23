@@ -34,6 +34,7 @@ export class UI {
   caption(text, sec, sound) { if (sound && (!this.captions || this.busy)) return; if (sound && this.capT > 0 && !this._sound) return; const c = $('caption'); c.textContent = sound ? `[${text}]` : text; c.className = 'on' + (sound ? ' sound' : ''); this._sound = sound; this.capT = sec || Math.max(2.6, 1.2 + text.length * 0.055); }
   tick(dt) { if (this.capT > 0 && (this.capT -= dt) <= 0) $('caption').classList.remove('on'); }
   toast(title, text, kind = '') { const t = h('div', { class: 'toast ' + kind }, h('b', null, title), text); $('toasts').append(t); while ($('toasts').children.length > 4) $('toasts').firstChild.remove(); setTimeout(() => t.classList.add('out'), 5200); setTimeout(() => t.remove(), 5800); }
+  clearToasts() { $('toasts').replaceChildren(); }
   badge(n) { const b = $('phoneBadge'); b.hidden = !n; b.textContent = n; }
   fade(on, sec = 0.5) { const b = $('black'); b.style.transitionDuration = sec + 's'; b.style.opacity = on ? 1 : 0; return new Promise((r) => setTimeout(r, sec * 1000)); }
 

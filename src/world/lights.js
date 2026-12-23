@@ -13,12 +13,12 @@ const TUNGSTEN = new Color3(1, 0.62, 0.3), COOL = new Color3(0.72, 0.95, 0.82), 
 
 export class LightRig {
   constructor(world) {
-    this.world = world; this.list = []; this.power = 0; this.safe = 0; this.crt = 0; this.lightning = 0; this.dread = 0; this.flashOn = true; this.flashLevel = 1; this.reduceFlash = false; this.rooms = {};
+    this.world = world; this.list = []; this.power = 0; this.safe = 0; this.crt = 0; this.lightning = 0; this.dread = 0; this.flashOn = true; this.flashLevel = 1; this.reduceFlash = false; this.rooms = {}; this.glow = 0; this.flashNear = 1;
     const { scene, quality } = world, low = quality === 'low';
     this.hemi = new HemisphericLight('hemi', new Vector3(0.1, 1, 0.2), scene);
     this.hemi.diffuse = new Color3(0.5, 0.62, 0.85); this.hemi.groundColor = new Color3(0.2, 0.18, 0.2); this.hemi.specular = Color3.Black(); this.hemi.intensity = 0.1;
 
-    this.flash = new SpotLight('flash', new Vector3(0, 1.5, 0), new Vector3(0, 0, 1), 1.12, 2, scene);
+    this.flash = new SpotLight('flash', new Vector3(0, 1.5, 0), new Vector3(0, 0, 1), 1.3, 1, scene);
     this.flash.diffuse = new Color3(1, 0.93, 0.8); this.flash.range = 14; this.flash.shadowMinZ = 0.12; this.flash.shadowMaxZ = 12;
     this.flash.projectionTexture = this._cookie(scene); this.flash.projectionTextureLightNear = 0.05; this.flash.projectionTextureLightFar = 16;
     if (!low) {
@@ -54,7 +54,7 @@ export class LightRig {
     const t = new DynamicTexture('cookie', 256, scene, true), g = t.getContext();
     g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256);
     const r = g.createRadialGradient(128, 128, 0, 128, 128, 126);
-    r.addColorStop(0, '#fff'); r.addColorStop(0.22, '#e9e6df'); r.addColorStop(0.42, '#a7a29a'); r.addColorStop(0.62, '#5d5955'); r.addColorStop(0.85, '#1c1a1a'); r.addColorStop(1, '#000');
+    r.addColorStop(0, '#d9d6cf'); r.addColorStop(0.24, '#d2cfc8'); r.addColorStop(0.44, '#b4b0a8'); r.addColorStop(0.62, '#7d7973'); r.addColorStop(0.78, '#413e3b'); r.addColorStop(0.92, '#151414'); r.addColorStop(1, '#000');
     g.fillStyle = r; g.fillRect(0, 0, 256, 256); t.update(true); t.wrapU = t.wrapV = 0;
     return t;
   }
@@ -71,7 +71,7 @@ export class LightRig {
   update(dt, time) {
     const L = this.lightning = Math.max(0, this.lightning - dt * 2.6);
     const lk = this.reduceFlash ? L * 0.25 : L;
-    this.hemi.intensity = 0.1 + this.power * 0.26 + lk * 0.5;
+    this.hemi.intensity = 0.1 + this.power * 0.26 + lk * 0.5 + this.glow * 0.34 + (this.flashOn ? this.flashLevel * 0.15 : 0); // the last term is torch light bouncing around the room
     for (const e of this.list) {
       let k = 0;
       if (e.kind === 'mains') {
@@ -87,7 +87,7 @@ export class LightRig {
       e.light.intensity = e.base * Math.max(0, k);
       if (e.bulb) { const b = 0.03 + Math.max(0, k) * 1.25; e.bulb.emissiveColor.set(b, b * (e.tube ? 1 : 0.78), b * (e.tube ? 0.9 : 0.46)); }
     }
-    const f = this.flashOn ? this.flashLevel : 0;
+    const f = (this.flashOn ? this.flashLevel : 0) * this.flashNear;
     this.flash.intensity = 240 * f;
     this.world.sky.emissiveTexture.level = 0.95 + lk * 3;
   }
