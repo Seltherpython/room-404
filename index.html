@@ -2,164 +2,125 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#05080b" />
-    <meta name="description" content="ROOM 404 — The Last Upload. A first-person browser mystery inside a dorm room that will not let you leave, with a vintage CRT hiding a portfolio." />
-    <title>ROOM 404 — The Last Upload</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>ASHFALL ISLE — The Cursed Village</title>
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <div id="app">
-      <canvas id="scene" aria-label="First-person view of a dark dorm room" tabindex="-1"></canvas>
-      <div id="fx-vignette" aria-hidden="true"></div>
-      <div id="fx-flash" aria-hidden="true"></div>
+    <canvas id="renderCanvas"></canvas>
+    <div id="vignette"></div>
+    <div id="hitmarker"></div>
 
-      <!-- ── Loading ──────────────────────────────────────────────────────── -->
-      <section id="loading" aria-live="polite">
-        <div class="loading-inner">
-          <p class="loading-eyebrow">ASHGROVE HALL · ROOM 404</p>
-          <h1 class="loading-title">ROOM 404</h1>
-          <p class="loading-sub">Waking the room<span class="loading-dots" aria-hidden="true"></span></p>
-          <div class="loading-bar"><i id="loading-fill"></i></div>
-          <p class="loading-status" id="loading-status">Warming the CRT…</p>
-        </div>
-      </section>
-
-      <!-- ── Title screen ─────────────────────────────────────────────────── -->
-      <section id="title" class="screen hidden" aria-label="Title screen">
-        <div class="title-scrim" aria-hidden="true"></div>
-        <div class="title-content">
-          <p class="eyebrow"><span class="rec-dot" aria-hidden="true"></span> ASHGROVE HALL · ROOM 404 · 03:07 AM</p>
-          <h1 class="title-logo" data-text="ROOM 404">ROOM 404</h1>
-          <p class="title-sub">The Last Upload</p>
-          <p class="title-pitch">
-            You wake in a dorm room that isn’t yours. The door won’t open. The computer is still on,
-            and whoever lived here left his whole portfolio inside it.
-          </p>
-          <div class="title-actions">
-            <button type="button" id="btn-start" class="btn btn--primary" data-testid="start-game">
-              <span>Enter Room 404</span>
-              <kbd>click</kbd>
-            </button>
-            <button type="button" id="btn-howto" class="btn" aria-expanded="false" aria-controls="title-more">How to play</button>
-            <button type="button" id="btn-title-settings" class="btn" aria-expanded="false" aria-controls="title-more">Settings</button>
-          </div>
-          <div id="title-more" class="title-more" hidden>
-            <div id="title-controls" class="title-panel" hidden>
-              <h2>How to play</h2>
-              <ul class="controls-list">
-                <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Walk around the room</span></li>
-                <li><kbd>Mouse</kbd><span>Look — click the room to capture the cursor, or click and drag</span></li>
-                <li><kbd>E</kbd><span>Interact with whatever the crosshair is on</span></li>
-                <li><kbd>F</kbd><span>Flashlight on / off</span></li>
-                <li><kbd>Tab</kbd><span>Case notes: clues, objective and hints</span></li>
-                <li><kbd>H</kbd><span>Ask for a hint</span></li>
-                <li><kbd>Esc</kbd> <kbd>P</kbd><span>Pause · inside the computer, Esc returns to the room</span></li>
-                <li><kbd>M</kbd><span>Mute / unmute sound</span></li>
-              </ul>
-              <p class="controls-tip">The CRT is the heart of the room. Read everything on it — including the Recycle Bin. The clock and the answering machine are on the dresser to your left; the corkboard hangs between the window and the desk.</p>
-            </div>
-            <div class="title-panel" data-settings-slot="title" hidden></div>
-          </div>
-          <p class="title-note">Contains flashing lightning, mild horror themes and sudden sounds. Best with headphones, on a desktop browser. <span class="title-note__qa">A browser mystery with a full portfolio inside a working retro OS.</span></p>
-        </div>
-        <footer class="title-foot">
-          <span>HAZIQ.OS 98 inside</span>
-          <span>v1.0 · 03:07 never ends</span>
-        </footer>
-      </section>
-
-      <!-- ── HUD ──────────────────────────────────────────────────────────── -->
-      <section id="hud" class="hidden" aria-label="Heads-up display">
-        <div class="hud-top">
-          <div class="hud-room">
-            <span class="hud-room__num">404</span>
-            <span class="hud-room__meta"><b>ASHGROVE HALL</b><i id="hud-clock">03:07 AM</i></span>
-          </div>
-          <div class="hud-objective" data-testid="hud-objective">
-            <span class="hud-objective__label">OBJECTIVE</span>
-            <span class="hud-objective__text" id="objective-text">Find out what happened in Room 404.</span>
-            <span class="hud-objective__clues" id="clue-count" data-testid="clue-count">CLUES 0/4</span>
-          </div>
-          <div class="hud-flags">
-            <span id="flashlight-state" class="hud-chip" hidden>FLASHLIGHT</span>
-            <button type="button" id="btn-hud-journal" class="hud-chip hud-chip--btn" title="Case notes (Tab)">NOTES <kbd>Tab</kbd></button>
-            <button type="button" id="btn-hud-hint" class="hud-chip hud-chip--btn" title="Hint (H)">HINT <kbd>H</kbd></button>
-          </div>
-        </div>
-        <div id="crosshair" aria-hidden="true"><i></i></div>
-        <div id="prompt" class="prompt" data-testid="prompt" hidden>
-          <kbd>E</kbd><span id="prompt-text">Use the computer</span>
-        </div>
-        <div class="hud-foot">
-          <span><kbd>WASD</kbd> move</span>
-          <span><kbd>Mouse</kbd> look</span>
-          <span><kbd>E</kbd> interact</span>
-          <span><kbd>F</kbd> flashlight</span>
-          <span><kbd>Tab</kbd> notes</span>
-          <span><kbd>H</kbd> hint</span>
-          <span><kbd>Esc</kbd> pause</span>
-        </div>
-        <div id="lock-hint" class="lock-hint" hidden>Click the room to look around</div>
-      </section>
-
-      <div id="toasts" aria-live="polite"></div>
-      <div id="subtitle" class="subtitle" aria-live="polite" hidden></div>
-
-      <!-- ── Inspect overlay (notes, corkboard, clock, voicemail) ─────────── -->
-      <div id="inspect" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Inspect">
-        <div class="inspect-card">
-          <button type="button" id="inspect-close" class="overlay-close" aria-label="Put it back (Esc)">×</button>
-          <div id="inspect-body"></div>
-          <p class="inspect-foot"><kbd>Esc</kbd> or click outside to put it back</p>
+    <!-- ===== HUD ===== -->
+    <div id="hud" class="hidden">
+      <div id="statusPanel" class="panel">
+        <div class="barRow"><span class="barLabel">❤️</span><div class="bar"><div id="hpFill" class="fill hp"></div></div><span id="hpText" class="barText">100</span></div>
+        <div class="barRow"><span class="barLabel">⚡</span><div class="bar"><div id="stamFill" class="fill stamina"></div></div><span id="stamText" class="barText">100</span></div>
+        <div class="barRow"><span class="barLabel">★</span><div class="bar slim"><div id="xpFill" class="fill xp"></div></div><span id="lvlText" class="barText">Lv 1</span></div>
+        <div id="invChips"></div>
+        <div class="useRow">
+          <button id="eatBtn" class="miniBtn" title="Eat food (R)">🍖 Eat <span id="foodCount">0</span></button>
+          <button id="bandageBtn" class="miniBtn" title="Use bandage (Q)">🩹 Bandage <span id="bandageCount">0</span></button>
+          <button id="craftBtn" class="miniBtn gold" title="Craft &amp; build (C)">🔨 Craft / Build</button>
         </div>
       </div>
 
-      <!-- ── Journal ──────────────────────────────────────────────────────── -->
-      <div id="journal" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Case notes">
-        <div class="journal-card">
-          <button type="button" id="journal-close" class="overlay-close" aria-label="Close case notes">×</button>
-          <div id="journal-body"></div>
+      <div id="questPanel" class="panel">
+        <div id="questTitle">Main Quest</div>
+        <div id="questText">…</div>
+        <div id="questProgress"></div>
+      </div>
+
+      <div id="topRight">
+        <div class="panel" id="mapPanel">
+          <canvas id="minimap" width="156" height="156"></canvas>
+          <div id="timeText">Day 1 · 08:00</div>
+          <div id="soulsText">Souls on Ashfall: 1</div>
+          <div id="settleText">Settlement: Shipwreck Camp</div>
+        </div>
+        <div id="sysBtns">
+          <button id="saveBtn" class="miniBtn" title="Save now">💾 Save</button>
+          <button id="helpBtn" class="miniBtn" title="Help (H)">❓ Help</button>
+          <button id="muteBtn" class="miniBtn" title="Toggle sound">🔊</button>
         </div>
       </div>
 
-      <!-- ── Pause ────────────────────────────────────────────────────────── -->
-      <div id="pause" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Paused">
-        <div class="pause-card">
-          <p class="eyebrow">PAUSED</p>
-          <h2 class="pause-title">The room waits.</h2>
-          <p class="pause-sub" id="pause-sub">It is still 03:07 AM.</p>
-          <div class="pause-actions">
-            <button type="button" id="btn-resume" class="btn btn--primary">Resume</button>
-            <button type="button" id="btn-pause-restart" class="btn">Restart room</button>
-            <button type="button" id="btn-pause-title" class="btn btn--ghost">Back to title</button>
-          </div>
-          <div class="pause-settings" data-settings-slot="pause"></div>
-          <p class="pause-keys"><kbd>Esc</kbd> resume · <kbd>Tab</kbd> case notes · <kbd>M</kbd> mute</p>
-        </div>
+      <div id="prompt" class="hidden"></div>
+
+      <div id="actionBar">
+        <button id="btnJump" class="actBtn">⤒<small>Jump</small></button>
+        <button id="btnAttack" class="actBtn big">⚔️<small>Attack</small></button>
+        <button id="btnInteract" class="actBtn">✋<small>Use</small></button>
       </div>
 
-      <!-- ── Ending ───────────────────────────────────────────────────────── -->
-      <div id="ending" class="overlay overlay--ending hidden" role="dialog" aria-modal="true" aria-label="Ending">
-        <div class="ending-card">
-          <p class="eyebrow">CASE CLOSED · 03:08 AM</p>
-          <h2 class="ending-title">You left Room 404.</h2>
-          <div id="ending-body"></div>
-          <div class="ending-actions">
-            <button type="button" id="btn-replay" class="btn btn--primary">Play again</button>
-            <button type="button" id="btn-ending-title" class="btn btn--ghost">Back to title</button>
-          </div>
-          <p class="ending-foot">The portfolio is still on the computer. It is always still on the computer.</p>
+      <div id="joystick"><div id="joyKnob"></div></div>
+      <div id="log"></div>
+    </div>
+
+    <!-- ===== Dialogue ===== -->
+    <div id="dialogue" class="hidden">
+      <div id="dlgSpeaker">Naila</div>
+      <div id="dlgText">…</div>
+      <button id="dlgNext">Continue ⏵</button>
+    </div>
+
+    <!-- ===== Crafting ===== -->
+    <div id="craftPanel" class="hidden">
+      <div id="craftCard">
+        <div class="craftHead">
+          <h2>🔨 Craft &amp; Build</h2>
+          <button id="closeCraft" class="miniBtn">✕ Close (C)</button>
         </div>
-      </div>
-
-      <!-- ── CRT mini OS ──────────────────────────────────────────────────── -->
-      <div id="os-root"></div>
-
-      <div id="mobile-note" class="mobile-note">
-        <strong>ROOM 404 is best explored on a desktop browser</strong>
-        <span>It needs a keyboard and mouse (WASD + mouse look). You can still look around this page, but the room is hard to solve on a phone.</span>
+        <p class="craftHint">Structures built <b>inside the abandoned village</b> raise your Settlement. Watchfires keep the night shades away.</p>
+        <div id="recipeList"></div>
       </div>
     </div>
+
+    <!-- ===== Help ===== -->
+    <div id="helpPanel" class="hidden">
+      <div id="helpCard">
+        <div class="craftHead"><h2>❓ How to Play</h2><button id="closeHelp" class="miniBtn">✕ Close (H)</button></div>
+        <div class="helpGrid">
+          <div><b>Move</b> WASD / left stick</div><div><b>Camera</b> drag mouse · wheel zoom</div>
+          <div><b>Interact / gather</b> <kbd>E</kbd></div><div><b>Attack</b> click / <kbd>F</kbd></div>
+          <div><b>Sprint</b> <kbd>Shift</kbd></div><div><b>Jump</b> <kbd>Space</kbd></div>
+          <div><b>Craft &amp; build</b> <kbd>C</kbd></div><div><b>Eat food</b> <kbd>R</kbd> · <b>Bandage</b> <kbd>Q</kbd></div>
+        </div>
+        <p><b>Goal:</b> salvage your shipwreck, search the island for survivors, aid the one you find — <b>Naila</b> — and make a home in the abandoned village. By day, gather and build. By night, the village wakes: fight the mysterious creatures, keep the fires lit, and grow your settlement from 2 souls upward.</p>
+        <p class="dim">Tips: campfires heal you when you stand close. Watchfires repel shades. Ringing the repaired Dawn Bell at the village shrine unlocks the Ember Blade.</p>
+      </div>
+    </div>
+
+    <!-- ===== Title ===== -->
+    <div id="titleScreen">
+      <div id="titleCard">
+        <div class="kicker">A BABYLON.JS OPEN-WORLD RPG</div>
+        <h1>ASHFALL ISLE</h1>
+        <div class="subtitle">— The Cursed Village —</div>
+        <p class="story">
+          Your ship broke apart in the storm. You wake alone on black sand, with nothing but flotsam from the wreck
+          and a coastline that goes on forever. Search the island. You are not as alone as you think —
+          and neither is the abandoned village inland, whatever the fog whispers.
+        </p>
+        <button id="startBtn">▶ &nbsp;Wash Ashore</button>
+        <button id="newGameBtn" class="hidden">↺ &nbsp;New Game (erase save)</button>
+        <div id="saveNote" class="hidden">A saved life was found on this island.</div>
+        <div class="titleControls">
+          <span><kbd>WASD</kbd> move</span><span><kbd>E</kbd> interact</span><span><kbd>F</kbd>/click attack</span>
+          <span><kbd>C</kbd> craft</span><span><kbd>Shift</kbd> sprint</span><span><kbd>Space</kbd> jump</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Death ===== -->
+    <div id="deathScreen" class="hidden">
+      <div id="deathCard">
+        <h2>☠ You Collapse…</h2>
+        <p id="deathText">Darkness takes you — but the island is not done with you yet.</p>
+        <button id="respawnBtn">Wake Up Again</button>
+      </div>
+    </div>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

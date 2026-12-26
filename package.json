@@ -2,22 +2,17 @@
   "name": "room-404",
   "private": true,
   "version": "1.0.0",
-  "description": "ROOM 404 — The Last Upload. A first-person browser mystery inside a haunted dorm room, with a vintage CRT running a portfolio OS.",
+  "description": "ROOM 404 — fresh Babylon.js starter. Repo emptied and reinstalled per request: Babylon.js + awesome-gamedev-agent-skills + BUILD plugins from Drive.",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1 --port 5173",
+    "dev": "vite --host 0.0.0.0 --port 5173",
     "build": "vite build",
-    "preview": "vite preview --host 127.0.0.1 --port 4173",
-    "test": "node --test tests/*.test.mjs",
-    "test:e2e": "node tests/e2e.mjs"
+    "preview": "vite preview --host 0.0.0.0 --port 4173"
   },
   "dependencies": {
-    "@fontsource/ibm-plex-mono": "^5.3.2",
-    "@fontsource/vt323": "^5.3.1",
-    "three": "0.187.0"
+    "@babylonjs/core": "^9.40.0"
   },
   "devDependencies": {
-    "playwright": "1.66.0",
-    "vite": "^8.4.4"
+    "vite": "^8.4.6"
   }
 }
