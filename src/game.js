@@ -26,8 +26,8 @@ const ITEM_ICON = { wood: "🪵", stone: "🪨", cloth: "🧶", food: "🍖", he
 const SAVE_KEY = "ashfall-isle-save-v1";
 const DAY_LENGTH = 300; // seconds per full day
 
-export function startGame(scene, camera, canvas) {
-  const W = buildWorld(scene);
+export function startGame(scene, camera, canvas, opts = {}) {
+  const W = buildWorld(scene, opts);
   const P = palette(scene);
   const torchLight = scene.getLightByName("torchLight");
   const shrineLight = scene.getLightByName("shrineLight");
@@ -70,6 +70,7 @@ export function startGame(scene, camera, canvas) {
   let nightActive = false, hauntedNightActive = false, playerInVillageAtNight = false;
   let bellRingT = 0, whisperTimer = 22, gardenTimer = 0, saveTimer = 0, hudTimer = 0, mapTimer = 0;
   let spawnBoarT = 8, spawnCrabT = 12, spawnShadeT = 5, birdTimer = 6;
+  let rainAmt = 0, squallT = 40, squallDur = 0, cullT = 0;
   const structures = []; // roots
   const creatures = [];
 
@@ -867,13 +868,25 @@ export function startGame(scene, camera, canvas) {
   el.closeHelp.addEventListener("click", () => toggleHelp(false));
 
   let dragging = false, dragMoved = 0, dragStartT = 0, lastPX = 0, lastPY = 0;
+  const activePtrs = new Map();
+  let pinchD = 0;
   canvas.addEventListener("pointerdown", (e) => {
     initAudio();
-    dragging = true; dragMoved = 0; dragStartT = performance.now();
-    lastPX = e.clientX; lastPY = e.clientY;
+    activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+    if (activePtrs.size === 1) { dragging = true; dragMoved = 0; dragStartT = performance.now(); lastPX = e.clientX; lastPY = e.clientY; }
+    else if (activePtrs.size === 2) { dragging = false; const pts = [...activePtrs.values()]; pinchD = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y); }
   });
   canvas.addEventListener("pointermove", (e) => {
+    if (!activePtrs.has(e.pointerId)) return;
+    activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePtrs.size === 2) {
+      const pts = [...activePtrs.values()];
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (pinchD > 0 && d > 0) camDist = clamp(camDist * (pinchD / d), 4.5, 18);
+      pinchD = d;
+      return;
+    }
     if (!dragging) return;
     const dx = e.clientX - lastPX, dy = e.clientY - lastPY;
     lastPX = e.clientX; lastPY = e.clientY;
@@ -881,11 +894,20 @@ export function startGame(scene, camera, canvas) {
     camYaw -= dx * 0.0052;
     camPitch = clamp(camPitch + dy * 0.0038, 0.1, 1.35);
   });
-  canvas.addEventListener("pointerup", (e) => {
-    const wasDrag = dragMoved > 7 || performance.now() - dragStartT > 380;
-    dragging = false;
-    if (!wasDrag && started && !dialogue && !craftOpen && !dead) tryAttack();
-  });
+  const ptrUp = (e) => {
+    const wasSingle = activePtrs.size === 1 && activePtrs.has(e.pointerId);
+    activePtrs.delete(e.pointerId);
+    if (activePtrs.size === 0) {
+      const wasDrag = dragMoved > 7 || performance.now() - dragStartT > 380;
+      dragging = false; pinchD = 0;
+      if (wasSingle && !wasDrag && started && !dialogue && !craftOpen && !dead) tryAttack();
+    } else if (activePtrs.size === 1) {
+      const [p] = [...activePtrs.values()];
+      lastPX = p.x; lastPY = p.y; dragMoved = 999; // never attack right after a pinch
+    }
+  };
+  canvas.addEventListener("pointerup", ptrUp);
+  canvas.addEventListener("pointercancel", ptrUp);
   canvas.addEventListener("wheel", (e) => {
     e.preventDefault();
     camDist = clamp(camDist * Math.exp(e.deltaY * 0.0011), 4.5, 18);
@@ -1727,6 +1749,15 @@ export function startGame(scene, camera, canvas) {
     if (started && !dead && !dialogue && !craftOpen) updateTime(dt);
     env = W.updateEnvironment(G.hour, started && !dead && !dialogue && !craftOpen ? dt : dt * 0.35, animTime);
     const nightF = env.nightFactor;
+    // pattern-01 weather: night drizzle + random squalls drive GPU rain; dust motes drift by day
+    squallT -= dt;
+    if (squallT <= 0) { squallT = 55 + Math.random() * 95; squallDur = 16 + Math.random() * 26; }
+    if (squallDur > 0) squallDur -= dt;
+    const rainTarget = clamp(Math.max(env.nightFactor * 0.55, squallDur > 0 ? 0.9 : 0), 0, 1);
+    rainAmt = lerp(rainAmt, rainTarget, clamp(dt * 0.7, 0, 1));
+    W.state.rain = rainAmt;
+    if (W.rain) { W.rain.emitter.set(player.pos.x, player.pos.y + 24, player.pos.z); W.rain.emitRate = rainAmt * (opts.isMobile ? 650 : 2400); }
+    if (W.dust) { W.dust.emitter.set(player.pos.x, player.pos.y + 2, player.pos.z); W.dust.emitRate = (1 - rainAmt) * env.dayFactor * (opts.isMobile ? 14 : 36); }
     if (torchLight) torchLight.intensity = nightF * 2.4 * (0.85 + 0.25 * Math.sin(animTime * 12.3));
     if (shrineLight) {
       const flick = 0.8 + 0.35 * Math.sin(animTime * 7.1) * Math.sin(animTime * 3.3);
@@ -1761,6 +1792,17 @@ export function startGame(scene, camera, canvas) {
       updateCreatures(dt);
       updateSpawning(dt);
       updateNodes(dt);
+      // distance-cull tiny decor (berries/herbs) far from player — pattern-01 LOD budget
+      cullT -= dt;
+      if (cullT <= 0) {
+        cullT = 0.45;
+        for (const node of W.nodes) {
+          if (node.kind !== "bush" && node.kind !== "herb") continue;
+          const near = dist2(player.pos.x, player.pos.z, node.x, node.z) < 75;
+          const parts = node.kind === "bush" ? node.parts.berries : node.parts.flowers;
+          if (parts) for (const m of parts) m.isVisible = near && node.available;
+        }
+      }
     } else {
       // still animate Naila breathing/pose subtly while frozen dialogue? keep frozen poses.
       if (naila.status === "waiting") {

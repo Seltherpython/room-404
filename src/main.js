@@ -6,12 +6,15 @@ import { FreeCamera } from "@babylonjs/core/Cameras/freeCamera";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { Color4 } from "@babylonjs/core/Maths/math.color";
 import { startGame } from "./game.js";
+import { DefaultRenderingPipeline } from "@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline";
+import { ImageProcessingConfiguration } from "@babylonjs/core/Materials/imageProcessingConfiguration";
 
 const canvas = document.getElementById("renderCanvas");
 canvas.focus && canvas.focus();
 
 const engine = new Engine(canvas, true, { stencil: true });
-const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.75);
+const isMobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 760;
+const pixelRatio = Math.min(window.devicePixelRatio || 1, isMobile ? 1.35 : 1.75);
 engine.setHardwareScalingLevel(1 / pixelRatio);
 
 const scene = new Scene(engine);
@@ -22,11 +25,25 @@ camera.minZ = 0.1;
 camera.maxZ = 650;
 camera.fov = 0.95;
 camera.speed = 0; // controlled manually in game.js
+// pattern-01 HDR grade: ACES filmic tonemapping everywhere; bloom on desktop, off on mobile for frame budget
+const pipeline = new DefaultRenderingPipeline("ashfallPipeline", true, scene, [camera]);
+pipeline.bloomEnabled = !isMobile;
+pipeline.bloomThreshold = 0.8;
+pipeline.bloomWeight = 0.55;
+pipeline.bloomKernel = 64;
+pipeline.samples = isMobile ? 1 : 4;
+const ipc = pipeline.imageProcessingConfiguration;
+if (ipc) {
+  ipc.toneMappingEnabled = true;
+  ipc.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
+  ipc.exposure = 1.12;
+  ipc.contrast = 1.06;
+}
 if (camera.inputs && camera.inputs.clear) camera.inputs.clear(); // no built-in mouse/keyboard control
 
 let game = null;
 try {
-  game = startGame(scene, camera, canvas);
+  game = startGame(scene, camera, canvas, { isMobile });
 } catch (err) {
   console.error("Ashfall Isle failed to start:", err);
   const div = document.createElement("div");
