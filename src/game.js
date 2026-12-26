@@ -1687,6 +1687,12 @@ export function startGame(scene, camera, canvas, opts = {}) {
     }
   }
   el.saveBtn.addEventListener("click", (e) => { e.stopPropagation(); saveGame(true); });
+  // tap anywhere on the title picture to begin (mobile-friendly; button still works)
+  el.titleScreen.addEventListener("pointerdown", (e) => {
+    if (started) return;
+    if (e.target.closest && (e.target.closest("#newGameBtn") || e.target.closest("#startBtn"))) return;
+    el.startBtn.click();
+  });
   el.newGameBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     try { localStorage.removeItem(SAVE_KEY); } catch (err) { /* ignore */ }

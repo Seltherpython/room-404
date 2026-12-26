@@ -47,8 +47,9 @@ try {
 } catch (err) {
   console.error("Ashfall Isle failed to start:", err);
   const div = document.createElement("div");
-  div.style.cssText = "position:fixed;inset:auto 12px 12px 12px;z-index:99;background:#3a0d0d;color:#ffd7d7;border:1px solid #e05252;border-radius:10px;padding:12px 16px;font:14px ui-monospace,monospace;";
-  div.textContent = "Game failed to start: " + (err && err.message ? err.message : err) + " — see console (F12).";
+  div.style.cssText = "position:fixed;inset:0;z-index:99;background:rgba(20,4,4,.92);color:#ffd7d7;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:16px/1.5 system-ui,sans-serif;cursor:pointer;";
+  div.textContent = "Ashfall Isle could not start on this device (" + (err && err.message ? err.message : err) + "). This usually means WebGL2 is unavailable. Tap anywhere to reload and try again.";
+  div.addEventListener("click", () => location.reload());
   document.body.appendChild(div);
   throw err;
 }

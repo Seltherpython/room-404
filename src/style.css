@@ -145,10 +145,10 @@ kbd { background: #2a2419; border: 1px solid #6b5b3a; border-bottom-width: 2px; 
 
 /* title */
 #titleScreen {
-  position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center;
+  position: fixed; inset: 0; z-index: 40; display: flex; overflow-y: auto; -webkit-overflow-scrolling: touch;
   background: linear-gradient(180deg, rgba(4,8,12,.35), rgba(4,8,12,.78)); padding: 16px;
 }
-#titleCard { text-align: center; max-width: 680px; }
+#titleCard { text-align: center; max-width: 680px; margin: auto; }
 #titleCard .kicker { letter-spacing: 5px; font-size: 13px; color: var(--gold); }
 #titleCard h1 { margin: 8px 0 0; font-size: clamp(42px, 8vw, 76px); letter-spacing: 8px; font-weight: normal; color: #f3e9cf; text-shadow: 0 4px 30px rgba(0,0,0,.8); }
 #titleCard .subtitle { font-size: clamp(17px, 3vw, 24px); color: #7fe3d4; font-style: italic; margin-top: 2px; text-shadow: 0 2px 14px rgba(0,0,0,.8); }
@@ -186,3 +186,21 @@ kbd { background: #2a2419; border: 1px solid #6b5b3a; border-bottom-width: 2px; 
 body { overscroll-behavior: none; }
 #hud { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 #titleArt { width: 100%; max-height: 190px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(255,209,102,.35); margin: 2px 0 12px; display: block; }
+
+/* short screens (landscape phones): keep the Begin button reachable */
+@media (max-height: 560px) {
+  #statusPanel { width: 168px; }
+  #questPanel { width: 44vw; }
+  #minimap { width: 64px; height: 64px; }
+  #titleArt { max-height: 84px; }
+  #titleCard h1 { font-size: 34px; letter-spacing: 5px; }
+  #titleCard .kicker { display: none; }
+  #titleCard .story { font-size: 13px; margin: 8px auto; }
+}
+@media (max-height: 460px) {
+  #titleArt { display: none; }
+  #titleCard .story { display: none; }
+  #titleCard h1 { font-size: 30px; }
+}
+#startBtn { animation: pulseGlow 1.6s ease-in-out infinite; }
+@keyframes pulseGlow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.3); } }
